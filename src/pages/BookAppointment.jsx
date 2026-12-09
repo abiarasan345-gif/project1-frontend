@@ -144,7 +144,15 @@ export default function BookAppointment() {
               {doctors.map((doctor) => <option key={doctor._id} value={doctor._id}>Dr. {doctor.name}{doctor.specialization ? ` · ${doctor.specialization}` : ''}</option>)}
             </select>
           </label>
-          {selectedDoctor && <div className="selected-doctor"><span className="doctor-avatar doctor-avatar-small">{selectedDoctor.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</span><div><strong>Dr. {selectedDoctor.name}</strong><span>{selectedDoctor.specialization || 'Specialization not provided'}{selectedDoctor.fee != null ? ` · ₹${selectedDoctor.fee} consultation` : ''}</span></div></div>}
+          {selectedDoctor && <div className="selected-doctor">
+            <span className="doctor-avatar doctor-avatar-small">{selectedDoctor.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</span>
+            <div>
+              <strong>Dr. {selectedDoctor.name}</strong>
+              <span>{selectedDoctor.specialization || 'Specialization not provided'} · {selectedDoctor.experience ?? '—'} years experience · {selectedDoctor.fee != null ? `₹${selectedDoctor.fee} consultation` : 'Fee not listed'}</span>
+              <span>{selectedDoctor.isDemo ? 'Demo contact only — fictional profile' : (selectedDoctor.phone || 'Contact details available through clinic')}</span>
+              <span>{selectedDoctor.availability?.length ? selectedDoctor.availability.map((item) => `${item.day} ${item.startTime}–${item.endTime}`).join(' · ') : 'Appointment hours shown in available slots below'}</span>
+            </div>
+          </div>}
           {selectedDoctor?.isDemo && <div className="alert alert-warning" role="note">Demo doctor: this appointment is for testing only and is not a real medical visit.</div>}
 
           <div className="booking-divider" />
