@@ -11,6 +11,7 @@ function formattedDate(value) {
 export default function AppointmentCard({ appointment, doctorRole = false, onStatusChange }) {
   const counterparty = doctorRole ? appointment.patient : appointment.doctor;
   const name = counterparty?.name || 'Unknown';
+  const doctor = appointment.doctor || {};
 
   return (
     <article className="appointment-card">
@@ -20,24 +21,28 @@ export default function AppointmentCard({ appointment, doctorRole = false, onSta
       </div>
       <div className="appointment-details">
         <h3>{doctorRole ? name : `Dr. ${name}`}</h3>
-        <p>{doctorRole ? 'Patient appointment' : (appointment.doctor?.specialization || 'Doctor')}</p>
+        <p>{doctorRole ? 'Patient appointment' : (doctor.specialization || 'Doctor')}</p>
+        {!doctorRole && doctor.fee != null && <p>Consultation fee: <strong>₹{doctor.fee}</strong></p>}
+        {!doctorRole && doctor.phone && <p><Icon name="phone" size={14} /> {doctor.isDemo ? 'Demo contact only (fictional profile)' : doctor.phone}</p>}
+        {doctorRole && appointment.patientPhone && <p><Icon name="phone" size={14} /> Patient contact: {appointment.patientPhone}</p>}
         {appointment.reason && <p className="appointment-reason">{appointment.reason}</p>}
       </div>
       <div className="appointment-meta">
         <StatusBadge status={appointment.status} />
-        {onStatusChange && (
-          <div className="appointment-actions">
-            {doctorRole && appointment.status === 'pending' && (
-              <>
-                <button className="button button-small button-primary" onClick={() => onStatusChange('confirmed')}>Confirm</button>
-                <button className="button button-small button-quiet" onClick={() => onStatusChange('rejected')}>Decline</button>
-              </>
-            )}
-            {['pending', 'confirmed'].includes(appointment.status) && (
-              <button className="button button-small button-quiet" onClick={() => onStatusChange('cancelled')}>Cancel</button>
-            )}
-          </div>
-        )}
+        <div className="appointment-actions">
+          {doctorRole && appointment.status === 'pending' && (
+            <>
+              <button className="button button-small button-primary" onClick={() => onStatusChange('confirmed')}>Confirm</button>
+              <button className="button button-small button-quiet" onClick={() => onStatusChange('rejected')}>Decline</button>
+            </>
+          )}
+          {doctorRole && appointment.status === 'confirmed' && (
+            <button className="button button-small button-primary" onClick={() => onStatusChange('completed')}>Mark consultation completed</button>
+          )}
+          {['pending', 'confirmed'].includes(appointment.status) && (
+            <button className="button button-small button-quiet" onClick={() => onStatusChange('cancelled')}>Cancel</button>
+          )}
+        </div>
       </div>
     </article>
   );
