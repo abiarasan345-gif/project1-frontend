@@ -5,7 +5,6 @@ import DoctorCard from '../components/DoctorCard';
 import EmptyState from '../components/EmptyState';
 import Icon from '../components/Icon';
 import Loading from '../components/Loading';
-import demoDoctors from '../data/demoDoctors';
 
 function localDate() {
   const date = new Date();
@@ -87,8 +86,7 @@ export default function Doctors() {
     });
     return result;
   }, [availability, availabilityFilter, date, doctors, sort, specialization]);
-  const showDemoDoctors = !loading && doctors.length === 0 && !search && !specialization && !availabilityFilter;
-  const doctorResults = showDemoDoctors ? demoDoctors : visibleDoctors;
+  const doctorResults = visibleDoctors;
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -144,32 +142,23 @@ export default function Doctors() {
       </div>
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
-      {doctors.some((doctor) => doctor.isDemo) && !showDemoDoctors && (
-        <div className="alert alert-warning demo-disclaimer" role="note">Demo doctors can be booked for testing. These are sample accounts, not real healthcare providers.</div>
+      {doctors.some((doctor) => doctor.isDemo) && (
+        <div className="alert alert-warning demo-disclaimer" role="note">Profiles marked DEMO are fictional test accounts, not real healthcare providers. Do not use them for real medical care.</div>
       )}
       <div className="results-caption">
-        <strong>{loading ? 'Finding doctors…' : showDemoDoctors ? 'Demo profiles' : `${doctorResults.length} ${doctorResults.length === 1 ? 'doctor' : 'doctors'}`}</strong>
+        <strong>{loading ? 'Finding doctors…' : `${doctorResults.length} ${doctorResults.length === 1 ? 'doctor' : 'doctors'}`}</strong>
         {availabilityFilter && date && !availabilityLoading && <span>with open time slots on {new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>}
       </div>
 
-      {loading ? <div className="doctor-grid"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div> : showDemoDoctors ? (
-        <>
-          <div className="alert alert-warning demo-disclaimer" role="note">
-            These sample profiles are not real doctors and cannot be booked yet. To enable demo bookings, run <code>npm run seed:demo-doctors</code> from the backend folder.
-          </div>
-          <div className="doctor-grid">
-            {demoDoctors.map((doctor) => <DoctorCard key={doctor._id} doctor={doctor} demoOnly />)}
-          </div>
-        </>
-      ) : visibleDoctors.length ? (
+      {loading ? <div className="doctor-grid"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div> : visibleDoctors.length ? (
         <div className="doctor-grid">
           {visibleDoctors.map((doctor) => <DoctorCard key={doctor._id} doctor={doctor} availability={availabilityFilter && date ? availability[doctor._id] : null} />)}
         </div>
       ) : (
         <EmptyState
-          title={availabilityFilter && date ? 'No open slots found' : 'No doctors found'}
-          description={availabilityFilter && !date ? 'Choose an appointment date to check which doctors have open time slots.' : 'Try a different search or adjust your selected specialty and filters.'}
-          action={search || specialization || availabilityFilter ? <button className="button button-outline" onClick={() => { setQuery(''); setSearch(''); setSpecialization(''); setAvailabilityFilter(false); setDate(''); }}>Clear filters</button> : null}
+          title={doctors.length === 0 && !search && !specialization ? 'No doctors available yet' : availabilityFilter && date ? 'No open slots found' : 'No doctors found'}
+          description={doctors.length === 0 && !search && !specialization ? 'Doctor profiles are loaded from the MongoDB database. Add verified doctor accounts or seed the clearly labelled test profiles from the backend.' : availabilityFilter && !date ? 'Choose an appointment date to check which doctors have open time slots.' : 'Try a different search or adjust your selected specialty and filters.'}
+          action={doctors.length === 0 && !search && !specialization ? <span className="field-hint">Backend command: npm run seed:demo-doctors</span> : search || specialization || availabilityFilter ? <button className="button button-outline" onClick={() => { setQuery(''); setSearch(''); setSpecialization(''); setAvailabilityFilter(false); setDate(''); }}>Clear filters</button> : null}
         />
       )}
     </div>
