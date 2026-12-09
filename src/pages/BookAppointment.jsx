@@ -91,6 +91,28 @@ export default function BookAppointment() {
 
   if (loadingDoctors) return <Loading label="Loading doctors" />;
 
+  if (!doctors.length) {
+    return (
+      <div className="page-stack narrow-page">
+        <header className="page-heading">
+          <div>
+            <span className="eyebrow">PLAN YOUR VISIT</span>
+            <h1>Book an appointment</h1>
+            <p>Choose a doctor from the MediBook directory to continue.</p>
+          </div>
+          <Link to="/doctors" className="text-link"><Icon name="arrow" size={16} /> Browse doctors</Link>
+        </header>
+        <section className="panel">
+          <div className="alert alert-warning" role="status">
+            {error || 'No doctor accounts are currently stored in the database. Add verified doctor accounts, or run npm run seed:demo-doctors in the backend project to create fictional test doctors.'}
+          </div>
+          <p className="field-hint">Test profiles are labelled DEMO and are not real healthcare providers.</p>
+          <Link to="/doctors" className="button button-outline">Return to doctor directory</Link>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="page-stack narrow-page">
       <header className="page-heading">
